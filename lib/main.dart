@@ -1,11 +1,4 @@
-// ============================================================================
-// main.dart — จุดเริ่มต้นของแอป (entry point)
-// ----------------------------------------------------------------------------
-// หน้าที่:
-//   1) bootstrap Flutter + dotenv (.env) + Firebase
-//   2) ประกอบ MaterialApp + ธีมที่ผูกกับช่วงเวลา (TimeThemeController)
-//   3) AuthGate ตัดสินใจว่า user login แล้วหรือยัง → LoginPage / AppShell
-// ============================================================================
+// main.dart
 
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -20,32 +13,24 @@ import 'time_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // โหลดค่า env (GEMINI_API_KEY, CALORIE_NINJAS_API_KEY)
-  // ไฟล์ .env ต้องประกาศใน pubspec.yaml assets ด้วย
-  await dotenv.load(fileName: '.env');
-  debugPrint('dotenv loaded keys: ${dotenv.env.keys.toList()}');
-  debugPrint(
-    'dotenv key length: ${dotenv.get('GEMINI_API_KEY', fallback: '').trim().length}',
-  );
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (_) {
+    debugPrint('.env not found or failed to load');
+  }
 
-  // Firebase init — try/catch กัน "duplicate-app" ที่อาจเกิดจาก
-  // FirebaseInitProvider ของ Android SDK ที่ auto-init ก่อน main()
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
   } on FirebaseException catch (e) {
-    if (e.code != 'duplicate-app') rethrow;
+    if (e.code != 'duplicate-app') {
+      rethrow;
+    }
   }
 
   runApp(const MyApp());
 }
-
-// ============================================================================
-// MyApp — root widget ที่ wrap MaterialApp
-// ใช้ TimeThemeController ฟังการเปลี่ยนช่วงเวลา (เช้า/เที่ยง/เย็น/กลางคืน)
-// ทุก 1 นาที → seed color + brightness ของธีมจะอัปเดตตามช่วงเวลาจริง
-// ============================================================================
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -71,7 +56,7 @@ class _MyAppState extends State<MyApp> {
         final seed = TimeTheme.seed(_time.phase);
         final isDark = _time.phase == DayPhase.night;
 
-        final cs = ColorScheme.fromSeed(
+        final colorScheme = ColorScheme.fromSeed(
           seedColor: seed,
           brightness: isDark ? Brightness.dark : Brightness.light,
         );
@@ -79,7 +64,7 @@ class _MyAppState extends State<MyApp> {
         return MaterialApp(
           title: 'Calorie Scanner',
           debugShowCheckedModeBanner: false,
-          theme: _buildTheme(cs),
+          theme: _buildTheme(colorScheme),
           home: const AuthGate(),
         );
       },
@@ -111,16 +96,16 @@ class _MyAppState extends State<MyApp> {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white.withOpacity(0.05),
+        fillColor: Colors.white.withValues(alpha: 0.05),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 18,
         ),
         hintStyle: TextStyle(
-          color: Colors.white.withOpacity(0.55),
+          color: Colors.white.withValues(alpha: 0.55),
         ),
         labelStyle: TextStyle(
-          color: Colors.white.withOpacity(0.75),
+          color: Colors.white.withValues(alpha: 0.75),
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
@@ -129,7 +114,7 @@ class _MyAppState extends State<MyApp> {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(
-            color: Colors.white.withOpacity(0.08),
+            color: Colors.white.withValues(alpha: 0.08),
           ),
         ),
         focusedBorder: OutlineInputBorder(
@@ -160,7 +145,10 @@ class _MyAppState extends State<MyApp> {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: cs.primary,
-          side: BorderSide(color: cs.primary, width: 1.5),
+          side: BorderSide(
+            color: cs.primary,
+            width: 1.5,
+          ),
           padding: const EdgeInsets.symmetric(
             horizontal: 18,
             vertical: 14,
@@ -187,14 +175,16 @@ class _MyAppState extends State<MyApp> {
         ),
         selectedColor: cs.primary,
         checkmarkColor: cs.onPrimary,
-        backgroundColor: Colors.white.withOpacity(0.06),
-        side: BorderSide(color: Colors.white.withOpacity(0.08)),
+        backgroundColor: Colors.white.withValues(alpha: 0.06),
+        side: BorderSide(
+          color: Colors.white.withValues(alpha: 0.08),
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 74,
         backgroundColor: Colors.transparent,
-        indicatorColor: cs.primary.withOpacity(0.18),
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        indicatorColor: cs.primary.withValues(alpha: 0.18),
+        labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 12,
@@ -202,7 +192,7 @@ class _MyAppState extends State<MyApp> {
             color: selected ? Colors.white : Colors.white70,
           );
         }),
-        iconTheme: WidgetStateProperty.resolveWith((states) {
+        iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             size: 24,
@@ -211,7 +201,7 @@ class _MyAppState extends State<MyApp> {
         }),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: Colors.white.withOpacity(0.92),
+        backgroundColor: Colors.white.withValues(alpha: 0.92),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
@@ -219,20 +209,11 @@ class _MyAppState extends State<MyApp> {
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         },
       ),
     );
   }
 }
-
-// ============================================================================
-// AuthGate — ตัดสินใจหน้าแรกตามสถานะ Firebase Auth
-//   - กำลังเช็ค (waiting) → splash gradient cosmic + spinner
-//   - ยังไม่ login → LoginPage
-//   - login แล้ว → AppShell (มี bottom nav)
-// ฟัง authStateChanges() ตลอด → ถ้า logout จะเด้งกลับ LoginPage อัตโนมัติ
-// ============================================================================
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
@@ -243,8 +224,6 @@ class AuthGate extends StatelessWidget {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
-          // splash ที่สีตรงกับ LaunchTheme ของ Android
-          // → ไม่มีจอกระพริบขาว→ดำ ตอนเปิดแอป
           return const Scaffold(
             body: DecoratedBox(
               decoration: BoxDecoration(

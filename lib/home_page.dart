@@ -809,7 +809,8 @@ class _HomePageState extends State<HomePage> {
                       _MacroRow(
                         label: 'Carbs',
                         leftText: '${t.carbsG}g',
-                        rightText: carbsTarget > 0 ? '/ ${carbsTarget}g' : '/ -',
+                        rightText:
+                            carbsTarget > 0 ? '/ ${carbsTarget}g' : '/ -',
                         value: _safeRatio(t.carbsG, carbsTarget),
                         color: Colors.orange,
                       ),

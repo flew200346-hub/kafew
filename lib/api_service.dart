@@ -11,11 +11,10 @@ import 'package:http/http.dart' as http;
 
 class ApiService {
   static Future<Map<String, dynamic>?> fetchNutrition(String foodName) async {
-    // ใช้ Search API ของ OpenFoodFacts 
+    // ใช้ Search API ของ OpenFoodFacts
     final url = Uri.parse(
-      'https://world.openfoodfacts.org/cgi/search.pl?search_terms=$foodName&search_simple=1&action=process&json=1'
-    );
-    
+        'https://world.openfoodfacts.org/cgi/search.pl?search_terms=$foodName&search_simple=1&action=process&json=1');
+
     try {
       final response = await http.get(url);
 

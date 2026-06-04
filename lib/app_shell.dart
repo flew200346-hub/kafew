@@ -1,10 +1,5 @@
 // ============================================================================
 // app_shell.dart — wrapper หลัง login (มี bottom navigation)
-// ----------------------------------------------------------------------------
-// 3 tab: Home / Scan / Profile (ใช้ NavigationBar ของ M3)
-// ใช้ AnimatedSwitcher → เปลี่ยน tab มี slide+fade animation
-// แต่ละ tab มี CosmicBackground ของตัวเอง (ไม่ wrap รวมที่ shell
-// เพื่อหลีกเลี่ยง background ซ้อนกัน 2 ชั้น)
 // ============================================================================
 
 import 'dart:ui';
@@ -25,7 +20,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
 
-  final _pages = const [
+  final List<Widget> _pages = const [
     HomePage(),
     ScanPage(),
     ProfileViewPage(),
@@ -33,8 +28,6 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
     return Scaffold(
       extendBody: true,
       body: AnimatedSwitcher(
@@ -66,7 +59,7 @@ class _AppShellState extends State<AppShell> {
           );
         },
         child: KeyedSubtree(
-          key: ValueKey(_index),
+          key: ValueKey<int>(_index),
           child: _pages[_index],
         ),
       ),
@@ -77,19 +70,22 @@ class _AppShellState extends State<AppShell> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(28),
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              filter: ImageFilter.blur(
+                sigmaX: 16,
+                sigmaY: 16,
+              ),
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.28),
+                  color: Colors.black.withValues(alpha: 0.28),
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.08),
+                    color: Colors.white.withValues(alpha: 0.08),
                   ),
                   boxShadow: [
                     BoxShadow(
                       blurRadius: 18,
                       offset: const Offset(0, 8),
-                      color: Colors.black.withOpacity(0.14),
+                      color: Colors.black.withValues(alpha: 0.14),
                     ),
                   ],
                 ),
@@ -97,10 +93,12 @@ class _AppShellState extends State<AppShell> {
                   data: NavigationBarThemeData(
                     height: 78,
                     backgroundColor: Colors.transparent,
-                    indicatorColor: const Color(0xFF8B7CFF).withOpacity(0.22),
+                    indicatorColor:
+                        const Color(0xFF8B7CFF).withValues(alpha: 0.22),
                     labelTextStyle:
                         WidgetStateProperty.resolveWith<TextStyle>((states) {
                       final selected = states.contains(WidgetState.selected);
+
                       return TextStyle(
                         fontSize: 12,
                         fontWeight:
@@ -111,6 +109,7 @@ class _AppShellState extends State<AppShell> {
                     iconTheme: WidgetStateProperty.resolveWith<IconThemeData>(
                         (states) {
                       final selected = states.contains(WidgetState.selected);
+
                       return IconThemeData(
                         size: 24,
                         color: selected ? Colors.white : Colors.white70,
@@ -127,7 +126,9 @@ class _AppShellState extends State<AppShell> {
                     elevation: 0,
                     onDestinationSelected: (i) {
                       if (_index == i) return;
-                      setState(() => _index = i);
+                      setState(() {
+                        _index = i;
+                      });
                     },
                     destinations: const [
                       NavigationDestination(
